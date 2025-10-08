@@ -15,53 +15,7 @@ namespace SnomedData.Controllers
         {
             _context = context;       
         }
-        [RequestFormLimits(MultipartBodyLengthLimit = long.MaxValue)]
-        [RequestSizeLimit(long.MaxValue)]
-        [HttpPost("UploadSnomedFile")]
-        public async Task<IActionResult> UploadSnomedFile(IFormFile file)
-        {
-            if (file == null || file.Length == 0)
-                return BadRequest("No file uploaded.");      
-
-            var concepts = new List<SnomedConcept>();
-
-            using (var stream = new StreamReader(file.OpenReadStream()))
-            {
-                string line;
-                bool firstLine = true;
-
-                while ((line = await stream.ReadLineAsync()) != null)
-                {
-                    // Skip header
-                    if (firstLine)
-                    {
-                        firstLine = false;
-                        continue;
-                    }
-
-                    // Split tab-separated values
-                    var columns = line.Split('\t');
-                    if (columns.Length < 5) continue;
-
-                    var concept = new SnomedConcept
-                    {
-                        ConceptId = columns[0],
-                        EffectiveTime = columns[1],
-                        Active = columns[2] == "1",
-                        ModuleId = columns[3],
-                        DefinitionStatusId = columns[4]
-                    };
-
-                    concepts.Add(concept);
-                }
-            }
-
-            // Save to DB
-            _context.SnomedConcepts.AddRange(concepts);
-            await _context.SaveChangesAsync();
-
-            return Ok(new { message = $"{concepts.Count} records saved successfully." });
-        }
+       
         [HttpPost("UploadSnomedDescriptionFile")]
         public async Task<IActionResult> UploadSnomedDescriptionFile(IFormFile file)
         {
