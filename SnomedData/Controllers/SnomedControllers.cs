@@ -215,7 +215,6 @@ namespace SnomedData.Controllers
                 }
             }
 
-            _context.SnomedOwlExpressions.AddRange(owlExpressions);
             await _context.SaveChangesAsync();
 
             return Ok(new { message = $"{owlExpressions.Count} OWL expression records saved successfully." });
